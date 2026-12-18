@@ -237,7 +237,7 @@ textarea {
   border: 1px solid var(--border);
   border-radius: 10px;
   font-family: inherit;
-  font-size: 0.98rem;
+  font-size: 16px;
   color: var(--text);
   background: #fff;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -382,15 +382,17 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
-  max-height: 260px;
+  max-height: 240px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .autocomplete-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 12px;
+  padding: 12px;
+  min-height: 44px;
   border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
@@ -791,9 +793,121 @@ textarea:focus {
 }
 
 @media (max-width: 640px) {
+  .app-shell {
+    padding: 12px 10px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    padding: 14px 14px 0;
+    margin-bottom: 14px;
+  }
+
+  .topbar-main {
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+
+  .brand {
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-size: 1.1rem;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+
+  .tabs {
+    gap: 2px;
+    padding-top: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    min-height: 44px;
+  }
+
+  .card {
+    padding: 16px 14px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+  }
+
+  .voter-topics-list {
+    grid-template-columns: 1fr;
+  }
+
+  .topic-pill-btn {
+    min-height: 46px;
+  }
+
+  .topic-banner,
+  .voter-bar,
+  .selected-box,
+  .banner-card,
+  .card-header-inline {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .voter-bar .btn,
+  .selected-box .btn,
+  .banner-card .btn {
+    width: 100%;
+  }
+
+  .inline-form {
+    flex-direction: column;
+  }
+
+  .inline-form .btn {
+    width: 100%;
+  }
+
+  .manage-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .top4-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ranking-row {
+    grid-template-columns: 36px 1fr auto;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .db-item,
+  .voter-item {
+    flex-wrap: wrap;
+  }
+
   .topic-add-form,
   .topic-manage-row {
     grid-template-columns: 1fr;
+  }
+
+  .btn {
+    min-height: 44px;
   }
 }
 
