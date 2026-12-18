@@ -1,0 +1,9 @@
+{
+  "name": "ksp-poll-vote",
+  "version": "1.0.0",
+  "description": "ระบบโพลโหวตสะสมคะแนน พร้อมระบบตรวจสอบชื่อผู้โหวตและสรุปผลอันดับ 1-4",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

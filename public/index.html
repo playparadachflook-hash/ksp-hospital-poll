@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>โปรแกรมโหวตคะแนน โรงพยาบาลโคกศรีสุพรรณ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🏥</div>
+          <div>
+            <h1 id="poll-title-display">โปรแกรมโหวตคะแนน โรงพยาบาลโคกศรีสุพรรณ</h1>
+            <p class="subtitle">ระบบลงคะแนนเสียงอิเล็กทรอนิกส์ • ตรวจสอบสิทธิ์ผู้โหวตอัตโนมัติ</p>
+          </div>
+        </div>
+        <div class="status-group">
+          <span id="poll-status-badge" class="badge badge-open">กำลังเปิดโหวต</span>
+          <span id="poll-stats-pill" class="stats-pill">โหวตแล้ว 0 คน</span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="เมนูหลัก">
+        <button class="tab-btn active" data-tab="vote" role="tab" aria-selected="true">เข้าโหวต</button>
+        <button class="tab-btn admin-only hidden" data-tab="results" role="tab" aria-selected="false">สรุปผลอันดับ 1-4</button>
+        <button class="tab-btn admin-only hidden" data-tab="manage" role="tab" aria-selected="false">จัดการรายชื่อ &amp; ปิดโหวต</button>
+        <button id="admin-login-tab-btn" class="tab-btn guest-only" data-tab="admin-login" role="tab" aria-selected="false">🔐 แอดมิน</button>
+        <button id="admin-logout-btn" class="tab-btn admin-only hidden tab-btn-right" type="button">ออกจากระบบ (admin)</button>
+      </nav>
+    </header>
+
+    <main class="content">
+      <!-- TAB 1: VOTE -->
+      <section id="tab-vote" class="tab-panel active">
+        <!-- Closed Notice -->
+        <div id="vote-closed-banner" class="card notice-card hidden">
+          <div class="notice-icon">🔒</div>
+          <h2>ขณะนี้ปิดรับการโหวตแล้ว</h2>
+          <p>ไม่สามารถส่งผลโหวตเพิ่มเติมได้ ขอบคุณที่ร่วมโหวต</p>
+        </div>
+
+        <!-- Step 1: Voter Gate -->
+        <div id="voter-gate-card" class="card">
+          <div class="card-header">
+            <span class="step-tag">ขั้นตอนที่ 1</span>
+            <h2>กรอกชื่อผู้โหวตก่อนเข้าใช้งาน</h2>
+            <p class="muted">พิมพ์ชื่อเพื่อดึงรายชื่อจากฐานข้อมูล (ระบบจะตรวจสอบชื่อหลังคำนำหน้า นาย / นาง / นางสาว / น.ส. เพื่อป้องกันการโหวตซ้ำ)</p>
+          </div>
+          <form id="voter-check-form" class="stack">
+            <div class="autocomplete-wrap voter-autocomplete-wrap">
+              <label for="voter-name-input">ชื่อผู้โหวต</label>
+              <input
+                id="voter-name-input"
+                type="text"
+                placeholder="พิมพ์ชื่อ-นามสกุล หรือชื่อของคุณเพื่อค้นหา..."
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-controls="voter-autocomplete-dropdown"
+                required
+              />
+              <ul id="voter-autocomplete-dropdown" class="autocomplete-list hidden" role="listbox"></ul>
+            </div>
+            <div id="voter-gate-error" class="alert alert-error hidden" role="alert"></div>
+            <button type="submit" class="btn btn-primary btn-lg">เข้าสู่หน้าโหวต</button>
+          </form>
+        </div>
+
+        <!-- Step 2: Voting Panel (Autocomplete from DB) -->
+        <div id="voting-card" class="card hidden">
+          <div class="voter-bar">
+            <div>
+              <span class="muted">ผู้โหวตปัจจุบัน:</span>
+              <strong id="active-voter-name">-</strong>
+            </div>
+            <button id="change-voter-btn" type="button" class="btn btn-ghost btn-sm">เปลี่ยนชื่อผู้โหวต</button>
+          </div>
+
+          <div class="card-header">
+            <span class="step-tag">ขั้นตอนที่ 2</span>
+            <h2>เลือกหัวเรื่องและพิมพ์ชื่อคนที่ต้องการโหวต</h2>
+            <p class="muted">เมื่อพิมพ์ ระบบจะแสดงรายชื่อจากฐานข้อมูลขึ้นมาให้เลือกทันที</p>
+          </div>
+
+          <div id="voter-topics-wrap" class="voter-topics-wrap">
+            <div class="field-label">หัวเรื่องที่โหวต</div>
+            <div id="voter-topics-list" class="voter-topics-list"></div>
+          </div>
+
+          <div id="active-topic-banner" class="topic-banner">
+            <div>
+              <span class="muted">กำลังโหวตหัวข้อ:</span>
+              <strong id="active-topic-title">-</strong>
+            </div>
+            <span id="active-topic-quota" class="score-pill">โหวตแล้ว 0 / 1 ครั้ง</span>
+          </div>
+
+          <div id="session-vote-feedback" class="alert alert-success hidden"></div>
+
+          <div class="autocomplete-wrap">
+            <label for="candidate-search-input">ค้นหาชื่อผู้รับการโหวต</label>
+            <input
+              id="candidate-search-input"
+              type="text"
+              placeholder="พิมพ์เพื่อค้นหาชื่อจากฐานข้อมูล..."
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-controls="autocomplete-dropdown"
+            />
+            <ul id="autocomplete-dropdown" class="autocomplete-list hidden" role="listbox"></ul>
+          </div>
+
+          <div id="selected-candidate-box" class="selected-box hidden">
+            <div>
+              <span class="muted">คุณกำลังจะโหวตให้:</span>
+              <div id="selected-candidate-name" class="selected-name"></div>
+            </div>
+            <button id="clear-selection-btn" type="button" class="btn btn-ghost btn-sm">ล้าง</button>
+          </div>
+
+          <div id="vote-submit-error" class="alert alert-error hidden" role="alert"></div>
+
+          <button id="submit-vote-btn" type="button" class="btn btn-primary btn-lg" disabled>
+            ยืนยันการโหวต (+1 คะแนนสะสม)
+          </button>
+        </div>
+
+        <!-- Step 3: Vote Success -->
+        <div id="vote-success-card" class="card success-card hidden">
+          <div class="notice-icon">✅</div>
+          <h2>บันทึกผลโหวตเรียบร้อยแล้ว!</h2>
+          <p id="vote-success-detail" class="muted"></p>
+          <div class="actions-row">
+            <button id="next-voter-btn" type="button" class="btn btn-primary">ผู้โหวตคนถัดไป</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RESULTS -->
+      <section id="tab-results" class="tab-panel">
+        <div id="results-status-banner" class="card banner-card">
+          <div>
+            <h2 id="results-heading">สรุปผลคะแนนโหวต</h2>
+            <p id="results-subheading" class="muted"></p>
+          </div>
+          <div class="actions-row">
+            <button id="refresh-results-btn" type="button" class="btn btn-ghost btn-sm">รีเฟรช</button>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h3>สรุปลำดับ 1 - 2 - 3 - 4 แยกตามหัวเรื่อง</h3>
+          <span id="total-votes-label" class="muted">รวมทั้งหมด 0 คะแนน</span>
+        </div>
+
+        <div id="topic-results-container" class="stack"></div>
+      </section>
+
+      <!-- TAB 3: MANAGE -->
+      <section id="tab-manage" class="tab-panel">
+        <!-- Topics Management Card -->
+        <div class="card">
+          <div class="card-header">
+            <h2>จัดการหัวเรื่องที่โหวต &amp; จำนวนโหวต</h2>
+            <p class="muted">แอดมินตั้งชื่อหัวเรื่องและกำหนดได้ว่าผู้โหวต 1 คนโหวตได้กี่ครั้ง (เช่น 4 โหวต = โหวตได้ 4 ครั้ง)</p>
+          </div>
+          <form id="add-topic-form" class="topic-add-form">
+            <input id="new-topic-title" type="text" placeholder="ชื่อหัวเรื่องที่โหวต (เช่น พนักงานดีเด่น)" required />
+            <div class="topic-count-field">
+              <input id="new-topic-max-votes" type="number" min="1" max="100" value="4" required />
+              <span>ครั้ง/คน</span>
+            </div>
+            <button type="submit" class="btn btn-primary">เพิ่มหัวเรื่อง</button>
+          </form>
+          <div id="add-topic-feedback" class="alert hidden"></div>
+          <div id="manage-topics-list" class="topics-manage-list"></div>
+        </div>
+
+        <div class="manage-grid">
+          <!-- Poll Control Card -->
+          <div class="card">
+            <h2>ควบคุมการเปิด-ปิดโหวต</h2>
+            <form id="poll-title-form" class="inline-form">
+              <input id="poll-title-input" type="text" placeholder="ชื่อโพล..." required />
+              <button type="submit" class="btn btn-secondary">บันทึกชื่อโพล</button>
+            </form>
+
+            <div class="control-actions">
+              <button id="toggle-poll-btn" type="button" class="btn btn-danger">ปิดโหวตและสรุปผลอันดับ 1-4</button>
+              <button id="reset-poll-btn" type="button" class="btn btn-ghost">รีเซ็ตคะแนน &amp; รายชื่อผู้โหวต</button>
+            </div>
+            <p class="hint">
+              * เมื่อกด <strong>ปิดโหวต</strong> ระบบจะล็อกหน้าโหวตทันที และแสดงผลสรุปลำดับ 1, 2, 3, 4<br />
+              * ปุ่ม <strong>รีเซ็ตคะแนน</strong> จะล้างคะแนนเป็น 0 และล้างประวัติผู้โหวต เพื่อให้เริ่มรอบใหม่ได้โดยรายชื่อในฐานข้อมูลยังอยู่ครบ
+            </p>
+          </div>
+
+          <!-- Add Candidates Card -->
+          <div class="card">
+            <h2>เพิ่มรายชื่อลงในฐานข้อมูล</h2>
+            <p class="muted">ใส่ได้ทีละชื่อ หรือวางหลายชื่อ (ขึ้นบรรทัดใหม่ทีละชื่อ)</p>
+            <form id="add-candidates-form" class="stack">
+              <textarea
+                id="add-candidates-textarea"
+                rows="4"
+                placeholder="เช่น&#10;สมชาย ใจดี&#10;สมหญิง รักเรียน&#10;อนันต์ พัฒนา"
+                required
+              ></textarea>
+              <div id="add-candidates-feedback" class="alert hidden"></div>
+              <button type="submit" class="btn btn-primary">เพิ่มรายชื่อเข้าฐานข้อมูล</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Candidate DB Table -->
+        <div class="card">
+          <div class="card-header-inline">
+            <div>
+              <h3>รายชื่อในฐานข้อมูล (<span id="db-candidate-count">0</span>)</h3>
+              <p class="muted">รายชื่อเหล่านี้จะแสดงอัตโนมัติเมื่อผู้โหวตพิมพ์ค้นหา</p>
+            </div>
+            <button id="clear-all-candidates-btn" type="button" class="btn btn-ghost btn-sm text-danger">
+              ลบรายชื่อทั้งหมด
+            </button>
+          </div>
+          <div id="manage-candidates-list" class="db-list"></div>
+        </div>
+
+        <!-- Voters Log -->
+        <div class="card">
+          <div class="card-header-inline">
+            <div>
+              <h3>รายชื่อผู้ที่ใช้สิทธิ์โหวตแล้ว (<span id="voters-log-count">0</span>)</h3>
+              <p class="muted">รายชื่อเหล่านี้จะถูกบล็อกไม่ให้เข้าโหวตซ้ำ</p>
+            </div>
+          </div>
+          <div id="voters-log-list" class="voters-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ADMIN LOGIN -->
+      <section id="tab-admin-login" class="tab-panel">
+        <div class="card login-card">
+          <div class="card-header">
+            <span class="step-tag">Admin Only</span>
+            <h2>เข้าสู่ระบบแอดมิน</h2>
+            <p class="muted">สำหรับดูสรุปผลอันดับ 1-4 และจัดการรายชื่อ / ปิดโหวต</p>
+          </div>
+          <form id="admin-login-form" class="stack">
+            <div class="field">
+              <label for="admin-username-input">ชื่อผู้ใช้ (User)</label>
+              <input id="admin-username-input" type="text" placeholder="admin" autocomplete="username" required />
+            </div>
+            <div class="field">
+              <label for="admin-password-input">รหัสผ่าน (Password)</label>
+              <input id="admin-password-input" type="password" placeholder="รหัสผ่านแอดมิน" autocomplete="current-password" required />
+            </div>
+            <div id="admin-login-error" class="alert alert-error hidden" role="alert"></div>
+            <button type="submit" class="btn btn-primary btn-lg">เข้าสู่ระบบแอดมิน</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Completion Modal -->
+  <div id="vote-complete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-complete-title">
+    <div class="modal-card">
+      <div class="modal-icon">✅</div>
+      <h2 id="modal-complete-title">ดำเนินการโหวตเสร็จสิ้น</h2>
+      <p id="modal-complete-desc" class="muted">บันทึกคะแนนโหวตของคุณครบทุกหัวข้อเรียบร้อยแล้ว</p>
+      <button id="modal-complete-ok-btn" type="button" class="btn btn-primary btn-lg">ตกลง</button>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
