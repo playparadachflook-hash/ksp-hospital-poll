@@ -136,6 +136,13 @@ function normalizeVoterKey(name) {
   return normalizeName(stripThaiPrefix(name));
 }
 
+function findPersonnelByName(name) {
+  const key = normalizeVoterKey(name);
+  if (!key) return null;
+  const rows = db.prepare('SELECT id, name FROM candidates').all();
+  return rows.find((row) => normalizeVoterKey(row.name) === key) || null;
+}
+
 function cleanDisplayName(name) {
   return String(name || '')
     .trim()
@@ -541,7 +548,19 @@ const server = http.createServer(async (req, res) => {
           allowed: false,
           pollClosed: true,
           alreadyVoted: false,
+          notPersonnel: false,
           message: 'ขณะนี้ปิดรับการโหวตแล้ว',
+        });
+      }
+
+      const personnel = findPersonnelByName(displayName);
+      if (!personnel) {
+        return sendJson(res, 200, {
+          allowed: false,
+          pollClosed: false,
+          alreadyVoted: false,
+          notPersonnel: true,
+          message: 'คุณไม่ใช่บุคลากรโรงพยาบาลโคกศรีสุพรรณ',
         });
       }
 
@@ -611,6 +630,15 @@ const server = http.createServer(async (req, res) => {
         if (settings.is_closed) {
           db.exec('ROLLBACK');
           return sendJson(res, 403, { error: 'ปิดโหวตแล้ว ไม่สามารถบันทึกคะแนนได้' });
+        }
+
+        const personnel = findPersonnelByName(displayName);
+        if (!personnel) {
+          db.exec('ROLLBACK');
+          return sendJson(res, 403, {
+            error: 'คุณไม่ใช่บุคลากรโรงพยาบาลโคกศรีสุพรรณ',
+            notPersonnel: true,
+          });
         }
 
         const topic = Number.isInteger(requestedTopicId) && requestedTopicId > 0

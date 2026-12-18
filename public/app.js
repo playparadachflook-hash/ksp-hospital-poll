@@ -65,6 +65,10 @@ const voteCompleteModal = document.getElementById('vote-complete-modal');
 const modalCompleteDesc = document.getElementById('modal-complete-desc');
 const modalCompleteOkBtn = document.getElementById('modal-complete-ok-btn');
 
+// Not Personnel Modal elements
+const notPersonnelModal = document.getElementById('not-personnel-modal');
+const modalNotPersonnelOkBtn = document.getElementById('modal-not-personnel-ok-btn');
+
 // Results tab elements
 const resultsHeading = document.getElementById('results-heading');
 const resultsSubheading = document.getElementById('results-subheading');
@@ -415,6 +419,11 @@ voterCheckForm.addEventListener('submit', async (e) => {
     }
 
     if (!result.allowed) {
+      if (result.notPersonnel) {
+        notPersonnelModal.classList.remove('hidden');
+        modalNotPersonnelOkBtn.focus();
+        return;
+      }
       voterGateError.textContent = result.message || 'ไม่สามารถเข้าโหวตได้';
       voterGateError.classList.remove('hidden');
       return;
@@ -629,6 +638,19 @@ modalCompleteOkBtn.addEventListener('click', closeCompleteModalAndReset);
 voteCompleteModal.addEventListener('click', (e) => {
   if (e.target === voteCompleteModal) {
     closeCompleteModalAndReset();
+  }
+});
+
+function closeNotPersonnelModal() {
+  notPersonnelModal.classList.add('hidden');
+  voterNameInput.focus();
+}
+
+modalNotPersonnelOkBtn.addEventListener('click', closeNotPersonnelModal);
+
+notPersonnelModal.addEventListener('click', (e) => {
+  if (e.target === notPersonnelModal) {
+    closeNotPersonnelModal();
   }
 });
 
